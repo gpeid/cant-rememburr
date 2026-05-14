@@ -1,4 +1,9 @@
-const Slider = ({ count, onSliderChange }) => {
+interface SliderProps {
+  count: number;
+  onSliderChange: (value: number) => void;
+}
+
+const Slider = ({ count, onSliderChange }: SliderProps) => {
   return (
     <div className="w-full h-2/3">
       <input

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import "./App.css";
 import Slider from "./components/Slider";
-import { MatterScene } from "./components/MatterScene";
 
 function App() {
   const [count, setClickCount] = useState(0);
