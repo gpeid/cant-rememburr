@@ -1,63 +1,40 @@
 import { useState } from "react";
 import "./App.css";
+import SelectedGrindSetting from "./components/SelectedGrindSetting";
 import Slider from "./components/Slider";
+import { grindLevelDetailsArray } from "./data/grindLevels";
+
+interface GrindLevel {
+  label: string;
+  color: string;
+  accent: string;
+  grindSetting: {
+    min: number;
+    max: number;
+  };
+  serving: {
+    waterMl: number;
+    coffeeGrams: number;
+  };
+}
 
 function App() {
   const [count, setClickCount] = useState(0);
-
-  const grindLevelDetailsArray = [
-    {
-      label: "Extra Fine",
-      clicks: 8,
-      min: 6,
-      max: 10,
-      color: "bg-purple-300",
-    },
-    {
-      label: "Espresso",
-      clicks: 10,
-      min: 10,
-      max: 15,
-      color: "bg-green-300",
-    },
-    {
-      label: "Drip",
-      clicks: 15,
-      min: 15,
-      max: 18,
-      color: "bg-blue-300",
-    },
-    {
-      label: "Pour Over",
-      clicks: 18,
-      min: 18,
-      max: 25,
-      color: "bg-yellow-300",
-    },
-    {
-      label: "French Press",
-      clicks: 25,
-      min: 25,
-      max: 100,
-      color: "bg-red-300",
-    },
-  ];
+  const [selectedGrindLevelObject, setSelectedGrindLevelObject] =
+    useState<GrindLevel | null>(null);
 
   const handleSliderChange = (value: number) => {
     setClickCount(value);
+    const matchedGrindLevel = grindLevelDetailsArray.find(
+      (grind) =>
+        value >= grind?.grindSetting?.min && value <= grind?.grindSetting?.max,
+    );
+    setSelectedGrindLevelObject(matchedGrindLevel || null);
   };
 
-  const handleClick = (value: number) => {
-    setClickCount(value);
-  };
-
-  const getGrindLevel = (count: number) => {
-    if (count < 6) return "Don't Grind at this level to protect burr";
-    if (count < 10) return "Extra Fine";
-    if (count < 15) return "Espresso";
-    if (count < 18) return "Drip";
-    if (count < 25) return "Pour Over";
-    return "French Press";
+  const handleClick = (value: GrindLevel) => {
+    setSelectedGrindLevelObject(value);
+    setClickCount(value.grindSetting?.min || 0);
   };
 
   return (
@@ -73,24 +50,25 @@ function App() {
               <Slider count={count} onSliderChange={handleSliderChange} />
             </div>
             <div className="col-span-4">
-              <p>Number of Clicks:</p>
-              <p>{count}</p>
-              <br />
-              <p>Grind Level:</p>
-              <p>{getGrindLevel(count)}</p>
+              <SelectedGrindSetting
+                count={count}
+                selectedGrindLevel={selectedGrindLevelObject}
+              />
             </div>
             <div className="col-span-4">
               {grindLevelDetailsArray.map((grind) => (
                 <button
                   key={grind.label}
-                  onClick={() => handleClick(grind.clicks)}
+                  onClick={() => handleClick(grind)}
                   className={`card rounded border-2 cursor-pointer mb-4 w-full flex justify-center py-3 ${
-                    count >= grind.min && count < grind.max
+                    count >= grind.grindSetting?.min &&
+                    count <= grind.grindSetting?.max
                       ? grind.color
                       : "bg-transparent"
                   }`}
                 >
-                  {grind.label}
+                  {grind.label} {grind.grindSetting?.min}-
+                  {grind.grindSetting?.max} clicks
                 </button>
               ))}
             </div>
